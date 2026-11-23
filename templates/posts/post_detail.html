@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+  <article style="background:#fff; padding:1.5rem; border-radius:8px;">
+    <h1 style="margin-top:0;">{{ post.title }}</h1>
+    <p style="color:#777; font-size:.9rem;">
+      نویسنده: <strong>{{ post.author.username }}</strong>
+      — {{ post.created_at|date:"Y/m/d H:i" }}
+    </p>
+
+    {% if post.image %}
+      <img src="{{ post.image.url }}" alt="{{ post.title }}"
+           style="max-width:100%; border-radius:8px; display:block; margin:1rem 0;">
+    {% endif %}
+
+    <p style="line-height:1.8;">{{ post.description|linebreaks }}</p>
+
+    {% if post.has_file %}
+      <div style="margin-top:1.5rem; padding-top:1rem; border-top:1px solid #eee;">
+        <a class="btn" href="{{ post.file.url }}" download>دانلود فایل پروژه</a>
+      </div>
+    {% endif %}
+
+    <p style="margin-top:2rem;">
+      <a href="{% url 'posts:list' %}">← بازگشت به گالری</a>
+    </p>
+  </article>
+{% endblock %}

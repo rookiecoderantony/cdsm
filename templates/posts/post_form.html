@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}پست جدید{% endblock %}
+
+{% block content %}
+  <div style="max-width: 600px; margin: 0 auto; background:#fff; padding:2rem; border-radius:8px;">
+    <h1 style="margin-top:0;">پست جدید</h1>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn" style="width:100%; margin-top:1rem;">انتشار</button>
+    </form>
+
+    <p style="margin-top:1rem;">
+      <a href="{% url 'posts:list' %}">← بازگشت به گالری</a>
+    </p>
+  </div>
+{% endblock %}

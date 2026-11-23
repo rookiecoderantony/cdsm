@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CDSM{% endblock %} | Car Design Social Media</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Tahoma, sans-serif; background: #f4f4f6; color: #222; }
+    header { background: #111; color: #fff; padding: 1rem 2rem;
+             display: flex; justify-content: space-between; align-items: center;
+             flex-wrap: wrap; gap: .5rem; }
+    header a { color: #fff; text-decoration: none; }
+    header .brand { font-weight: bold; font-size: 1.2rem; letter-spacing: 1px; }
+    nav { display: flex; gap: 1rem; align-items: center; }
+    nav .user { color: #bbb; font-size: .9rem; }
+    .container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+    .messages { list-style: none; padding: 0; margin: 0 0 1rem; }
+    .messages li { background: #e7f5e7; border: 1px solid #b8d8b8;
+                   padding: .6rem 1rem; border-radius: 6px; margin-bottom: .5rem; }
+    footer { text-align: center; padding: 2rem 1rem; color: #888; font-size: .85rem; }
+    .form-control { width: 100%; padding: .5rem; margin-top: .25rem;
+                    border: 1px solid #ccc; border-radius: 6px; font-family: inherit; }
+    .btn { display: inline-block; padding: .6rem 1.2rem; background: #111; color: #fff;
+           border: none; border-radius: 6px; cursor: pointer; text-decoration: none; }
+    .btn:hover { background: #333; }
+    .logout-form { display: inline; margin: 0; }
+    .logout-form button { background: none; border: none; color: #fff;
+                          cursor: pointer; padding: 0; font: inherit; }
+    .errorlist { color: #b00020; list-style: none; padding: 0; margin: .25rem 0; font-size: .85rem; }
+    form p { margin: .5rem 0; }
+    form label { display: block; font-size: .9rem; color: #333; margin-bottom: .15rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="{% url 'posts:list' %}" class="brand">CDSM</a>
+    <nav>
+      {% if user.is_authenticated %}
+        <a href="{% url 'posts:create' %}" class="btn" style="padding:.4rem .9rem;">+ پست جدید</a>
+        <span class="user">{{ user.username }}</span>
+        <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">
+          {% csrf_token %}
+          <button type="submit">خروج</button>
+        </form>
+      {% else %}
+        <a href="{% url 'accounts:login' %}">ورود</a>
+        <a href="{% url 'accounts:signup' %}">ثبت‌نام</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="container">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>CDSM — Car Design Social Media</footer>
+</body>
+</html>
