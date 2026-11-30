@@ -11,17 +11,17 @@
 
   <header>
     <a href="{% url 'posts:list' %}" class="brand">CDSM</a>
-    <nav>
+        <nav>
       {% if user.is_authenticated %}
         <a href="{% url 'posts:create' %}" class="btn-glass btn-glass-primary" style="padding:.4rem 1rem;">+ پست جدید</a>
         <span class="user">{{ user.username }}</span>
         <form method="post" action="{% url 'accounts:logout' %}" class="logout-form">
           {% csrf_token %}
-          <button type="submit">خروج</button>
+          <button type="submit" class="btn-glass" style="padding:.4rem 1rem;">خروج</button>
         </form>
       {% else %}
-        <a href="{% url 'accounts:login' %}" class="btn-glass">ورود</a>
-        <a href="{% url 'accounts:signup' %}" class="btn-glass btn-glass-primary">ثبت‌نام</a>
+        <a href="{% url 'accounts:login' %}" class="btn-glass" style="padding:.4rem 1rem;">ورود</a>
+        <a href="{% url 'accounts:signup' %}" class="btn-glass btn-glass-primary" style="padding:.4rem 1rem;">ثبت‌نام</a>
       {% endif %}
     </nav>
   </header>

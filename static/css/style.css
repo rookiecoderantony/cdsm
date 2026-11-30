@@ -161,3 +161,63 @@ footer {
 .post-info {
     padding: 1rem;
 }
+
+/* =========================================
+   Form Fields Styling (Global)
+   ========================================= */
+
+/* Target all input, textarea, and select inside a glass card */
+.glass-card input[type="text"],
+.glass-card input[type="password"],
+.glass-card input[type="email"],
+.glass-card textarea,
+.glass-card select {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: rgba(255, 255, 255, 0.4) !important; /* Forced glass background */
+    border: 1px solid rgba(255, 255, 255, 0.6) !important;
+    border-radius: 12px !important;
+    font-family: inherit;
+    font-size: 1rem;
+    color: #222;
+    transition: all 0.2s ease;
+    margin-bottom: 1rem;
+    box-sizing: border-box;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.glass-card input[type="text"]:focus,
+.glass-card input[type="password"]:focus,
+.glass-card input[type="email"]:focus,
+.glass-card textarea:focus,
+.glass-card select:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.7) !important;
+    border-color: #fff !important;
+    box-shadow: 0 0 0 3px rgba(100, 130, 255, 0.3), inset 0 1px 3px rgba(0,0,0,0.05);
+}
+
+/* Fix labels inside forms */
+.glass-card label {
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+    display: block;
+    color: #333;
+}
+
+/* Fix help texts below fields */
+.glass-card .helptext {
+    font-size: 0.8rem;
+    color: #555;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+/* Fix error lists in forms */
+.glass-card .errorlist {
+    color: #b00020;
+    font-size: 0.85rem;
+    margin-bottom: 0.5rem;
+    padding-right: 1rem;
+    font-weight: 600;
+}

@@ -9,11 +9,11 @@
       {% for post in posts %}
         <a href="{{ post.get_absolute_url }}" class="glass-card" style="text-decoration:none; color:inherit;">
           
-          {% if post.cover_image %}
+                    {% if post.cover_image %}
             <img src="{{ post.cover_image.image.url }}" alt="{{ post.title }}" class="post-thumb">
           {% else %}
-            <div class="post-thumb" style="background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; color:#555;">
-              بدون عکس
+            <div class="post-thumb" style="background:rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:center; color:#555; font-size:0.9rem;">
+              <span style="background:rgba(255,255,255,0.5); padding:0.5rem 1rem; border-radius:12px;">بدون عکس</span>
             </div>
           {% endif %}
 
