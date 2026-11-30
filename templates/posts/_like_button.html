@@ -1,4 +1,4 @@
-{# Usage: {% include "posts/_like_button.html" with post=post is_liked=is_liked_only %} #}
+{# Usage: {% include "posts/_like_button.html" with post=post is_liked_only=is_liked %} #}
 <div class="like-widget" data-post-id="{{ post.pk }}" data-liked="{% if is_liked_only %}true{% else %}false{% endif %}">
   {% if user.is_authenticated %}
     <button type="button" class="like-btn {% if is_liked_only %}liked{% endif %}"
