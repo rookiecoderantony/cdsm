@@ -72,7 +72,53 @@
         })
         .catch(function (err) { console.error('Like failed:', err); });
     });
+        // Global comment form handler
+    document.addEventListener('submit', function (e) {
+      const form = e.target.closest('#comment-form');
+      if (!form) return;
+      e.preventDefault();
 
+      const url = form.dataset.url;
+      const errorEl = document.getElementById('comment-form-error');
+      const list = document.getElementById('comments-list');
+      const emptyEl = document.getElementById('comments-empty');
+      const countEl = document.getElementById('comments-count');
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const bodyField = form.querySelector('textarea[name="body"]');
+
+      if (errorEl) errorEl.textContent = '';
+      submitBtn.disabled = true;
+
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': getCookie('csrftoken'),
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+        body: new FormData(form),
+      })
+        .then(function (r) { return r.json().then(function (data) { return { ok: r.ok, data: data }; }); })
+        .then(function (res) {
+          if (!res.ok) {
+            if (errorEl && res.data.errors) {
+              errorEl.textContent = 'نظر معتبر نیست. لطفاً دوباره بررسی کن.';
+            }
+            return;
+          }
+          if (emptyEl) emptyEl.remove();
+          list.insertAdjacentHTML('beforeend', res.data.html);
+          if (countEl) countEl.textContent = res.data.count;
+          if (bodyField) bodyField.value = '';
+          list.scrollTop = list.scrollHeight;
+        })
+        .catch(function (err) {
+          if (errorEl) errorEl.textContent = 'خطا در ارسال نظر. لطفاً دوباره تلاش کن.';
+          console.error(err);
+        })
+        .finally(function () {
+          submitBtn.disabled = false;
+        });
+    });
     function getCookie(name) {
       const value = '; ' + document.cookie;
       const parts = value.split('; ' + name + '=');

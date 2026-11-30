@@ -1,16 +1,13 @@
-from django.shortcuts import render
-
-# Create your views here.
-
-
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
+from django.template.loader import render_to_string
 from django.views.decorators.http import require_POST
 
 from posts.models import Post
 
-from .models import Like
+from .forms import CommentForm
+from .models import Comment, Like
 
 
 @login_required
@@ -21,7 +18,6 @@ def toggle_like(request, post_id):
 
     like, created = Like.objects.get_or_create(user=request.user, post=post)
     if not created:
-        # Already liked → unlike
         like.delete()
         liked = False
     else:
@@ -30,4 +26,35 @@ def toggle_like(request, post_id):
     return JsonResponse({
         "liked": liked,
         "count": post.likes.count(),
+    })
+
+
+@login_required
+@require_POST
+def add_comment(request, post_id):
+    """Add a comment to a post. Returns JSON with rendered comment HTML."""
+    post = get_object_or_404(Post, pk=post_id)
+    form = CommentForm(request.POST)
+
+    if not form.is_valid():
+        return JsonResponse(
+            {"ok": False, "errors": form.errors.get_json_data()},
+            status=400,
+        )
+
+    comment = form.save(commit=False)
+    comment.user = request.user
+    comment.post = post
+    comment.save()
+
+    html = render_to_string(
+        "posts/_comment.html",
+        {"comment": comment, "user": request.user},
+        request=request,
+    )
+
+    return JsonResponse({
+        "ok": True,
+        "html": html,
+        "count": post.comments.count(),
     })

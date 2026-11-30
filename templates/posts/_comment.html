@@ -1,0 +1,24 @@
+{# Single comment card. Used both in server render and AJAX response. #}
+<div class="comment-item" data-comment-id="{{ comment.pk }}">
+  <div class="comment-avatar">
+    {% if comment.user.profile.has_avatar %}
+      <img src="{{ comment.user.profile.avatar.url }}" alt="{{ comment.user.username }}"
+           style="width:36px; height:36px; border-radius:50%; object-fit:cover;">
+    {% else %}
+      <div style="width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,0.5);
+                  display:flex; align-items:center; justify-content:center;
+                  font-weight:bold; color:#555; font-size:0.9rem;">
+        {{ comment.user.username|first|upper }}
+      </div>
+    {% endif %}
+  </div>
+  <div class="comment-body">
+    <div class="comment-meta">
+      <a href="{% url 'profile' comment.user.username %}" class="comment-author">
+        {{ comment.user.username }}
+      </a>
+      <span class="comment-time">{{ comment.created_at|date:"Y/m/d H:i" }}</span>
+    </div>
+    <p class="comment-text">{{ comment.body|linebreaksbr }}</p>
+  </div>
+</div>

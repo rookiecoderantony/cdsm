@@ -38,7 +38,8 @@ def profile_view(request, username):
 
     user = get_object_or_404(User, username=username)
     posts = Post.objects.filter(author=user).prefetch_related("images").annotate(
-        likes_count=Count("likes", distinct=True)
+        likes_count=Count("likes", distinct=True),
+        comments_count=Count("comments", distinct=True),
     )
 
     return render(request, "accounts/profile.html", {"profile_user": user, "posts": posts})
