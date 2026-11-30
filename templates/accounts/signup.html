@@ -2,15 +2,17 @@
 {% block title %}ثبت‌نام{% endblock %}
 
 {% block content %}
-  <div class="glass-card" style="max-width: 420px; margin: 0 auto; padding: 2.5rem;">
-    <h1 style="margin-top:0;">ثبت‌نام در CDSM</h1>
+  <div class="glass-card" style="max-width: 450px; margin: 2rem auto; padding: 2.5rem;">
+    <h1 style="margin-top:0; text-align:center;">ثبت‌نام در CDSM</h1>
+    
     <form method="post" novalidate>
       {% csrf_token %}
       {{ form.as_p }}
       <button type="submit" class="btn-glass btn-glass-primary" style="width:100%; margin-top:1rem;">ثبت‌نام</button>
     </form>
+    
     <p style="text-align:center; margin-top:1rem; font-size:.9rem;">
-      حساب داری؟ <a href="{% url 'accounts:login' %}">وارد شو</a>
+      حساب داری؟ <a href="{% url 'accounts:login' %}" style="font-weight:bold; color:#111;">وارد شو</a>
     </p>
   </div>
 {% endblock %}
