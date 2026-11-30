@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.username }}{% endblock %}
+
+{% block content %}
+  <div class="glass-card" style="padding:2rem; margin-bottom:2rem; text-align:center;">
+    {% if profile_user.profile.has_avatar %}
+      <img src="{{ profile_user.profile.avatar.url }}" alt="{{ profile_user.username }}"
+           style="width:120px; height:120px; border-radius:50%; object-fit:cover;
+                  border:4px solid rgba(255,255,255,0.6); box-shadow:0 4px 16px rgba(0,0,0,0.15);">
+    {% else %}
+      <div style="width:120px; height:120px; border-radius:50%; margin:0 auto;
+                  background:rgba(255,255,255,0.4); display:flex; align-items:center;
+                  justify-content:center; font-size:3rem; color:#777; font-weight:bold;">
+        {{ profile_user.username|first|upper }}
+      </div>
+    {% endif %}
+
+    <h1 style="margin:1rem 0 0.5rem;">{{ profile_user.username }}</h1>
+
+    {% if profile_user.profile.bio %}
+      <p style="color:#444; max-width:600px; margin:0 auto;">{{ profile_user.profile.bio }}</p>
+    {% endif %}
+
+    <p style="color:#666; font-size:0.9rem; margin-top:1rem;">
+      عضو از {{ profile_user.date_joined|date:"Y/m/d" }} — {{ posts|length }} پست
+    </p>
+
+    {% if user == profile_user %}
+      <a href="{% url 'accounts:profile_edit' %}" class="btn-glass btn-glass-primary" style="margin-top:1rem;">
+        ویرایش پروفایل
+      </a>
+    {% endif %}
+  </div>
+
+  <h2 style="margin-bottom:1rem;">پست‌های {{ profile_user.username }}</h2>
+
+  {% if posts %}
+    <div class="post-grid">
+      {% for post in posts %}
+        <a href="{{ post.get_absolute_url }}" class="glass-card" style="text-decoration:none; color:inherit;">
+          {% if post.cover_image %}
+            <img src="{{ post.cover_image.image.url }}" alt="{{ post.title }}" class="post-thumb">
+          {% else %}
+            <div class="post-thumb" style="background:rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:center; color:#555;">
+              <span style="background:rgba(255,255,255,0.5); padding:0.5rem 1rem; border-radius:12px;">بدون عکس</span>
+            </div>
+          {% endif %}
+          <div class="post-info">
+            <strong style="display:block; font-size:1.1rem; margin-bottom:0.25rem;">{{ post.title }}</strong>
+            <small style="color:#444;">{{ post.created_at|date:"Y/m/d" }}</small>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>این کاربر هنوز پستی منتشر نکرده است.</p>
+  {% endif %}
+{% endblock %}

@@ -17,9 +17,21 @@
             </div>
           {% endif %}
 
-          <div class="post-info">
+                    <div class="post-info">
             <strong style="display:block; font-size:1.1rem; margin-bottom:0.25rem;">{{ post.title }}</strong>
-            <small style="color:#444;">{{ post.author.username }}</small>
+            <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.5rem;">
+              {% if post.author.profile.has_avatar %}
+                <img src="{{ post.author.profile.avatar.url }}" alt="{{ post.author.username }}"
+                     style="width:24px; height:24px; border-radius:50%; object-fit:cover;">
+              {% else %}
+                <div style="width:24px; height:24px; border-radius:50%; background:rgba(255,255,255,0.5);
+                            display:flex; align-items:center; justify-content:center;
+                            font-size:0.7rem; font-weight:bold; color:#555;">
+                  {{ post.author.username|first|upper }}
+                </div>
+              {% endif %}
+              <small style="color:#444;">{{ post.author.username }}</small>
+            </div>
           </div>
         </a>
       {% endfor %}

@@ -9,4 +9,5 @@ urlpatterns = [
     path("signup/", views.SignUpView.as_view(), name="signup"),
     path("login/", views.UserLoginView.as_view(), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),
+    path("profile/edit/", views.ProfileEditView.as_view(), name="profile_edit"),
 ]
