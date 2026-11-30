@@ -2,42 +2,153 @@
 {% block title %}{{ post.title }}{% endblock %}
 
 {% block content %}
-  <article class="glass-card" style="padding:2rem; margin-top: 1rem;">
-    <h1 style="margin-top:0;">{{ post.title }}</h1>
-        <p style="color:#555; font-size:.9rem; display:flex; align-items:center; gap:0.5rem;">
-      {% if post.author.profile.has_avatar %}
-        <img src="{{ post.author.profile.avatar.url }}" alt="{{ post.author.username }}"
-             style="width:32px; height:32px; border-radius:50%; object-fit:cover;">
-      {% else %}
-        <span style="width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,0.5);
-                     display:inline-flex; align-items:center; justify-content:center;
-                     font-weight:bold; color:#555; font-size:0.85rem;">
-          {{ post.author.username|first|upper }}
-        </span>
-      {% endif %}
-      <strong>{{ post.author.username }}</strong>
-      — {{ post.created_at|date:"Y/m/d H:i" }}
-    </p>
+  <article class="glass-card" style="padding:2rem; margin-top:1rem;">
 
-    <div style="margin:1.5rem 0; display:flex; flex-direction:column; gap:1rem;">
-      {% for img in post.images.all %}
-        <img src="{{ img.image.url }}" alt="{{ post.title }} - image {{ forloop.counter }}"
-             style="max-width:100%; border-radius:12px; display:block;">
-      {% empty %}
-        <p style="color:#666;">این پست عکسی ندارد.</p>
-      {% endfor %}
+    {# ---------- Header: title + author ---------- #}
+    <div style="margin-bottom:1.5rem;">
+      <h1 style="margin:0 0 0.75rem 0;">{{ post.title }}</h1>
+      <div style="display:flex; align-items:center; gap:0.5rem; color:#555; font-size:.9rem;">
+        <a href="{% url 'profile' post.author.username %}" style="text-decoration:none; color:inherit; display:flex; align-items:center; gap:0.5rem;">
+          {% if post.author.profile.has_avatar %}
+            <img src="{{ post.author.profile.avatar.url }}" alt="{{ post.author.username }}"
+                 style="width:32px; height:32px; border-radius:50%; object-fit:cover;">
+          {% else %}
+            <span style="width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,0.5);
+                         display:inline-flex; align-items:center; justify-content:center;
+                         font-weight:bold; color:#555; font-size:0.85rem;">
+              {{ post.author.username|first|upper }}
+            </span>
+          {% endif %}
+          <strong style="color:#111;">{{ post.author.username }}</strong>
+        </a>
+        <span>—</span>
+        <span>{{ post.created_at|date:"Y/m/d H:i" }}</span>
+      </div>
     </div>
 
-    <p style="line-height:1.8;">{{ post.description|linebreaks }}</p>
+    {# ---------- Images: carousel or single ---------- #}
+    {% with images=post.images.all %}
+      {% if images|length > 1 %}
+        {# --- Carousel --- #}
+        <div class="carousel" data-carousel>
+          <div class="carousel-track" data-track>
+            {% for img in images %}
+              <div class="carousel-slide">
+                <img src="{{ img.image.url }}" alt="{{ post.title }} — image {{ forloop.counter }}">
+              </div>
+            {% endfor %}
+          </div>
 
+          <button type="button" class="carousel-btn carousel-btn-prev" data-prev aria-label="Previous image">‹</button>
+          <button type="button" class="carousel-btn carousel-btn-next" data-next aria-label="Next image">›</button>
+
+          <div class="carousel-info">
+            <div class="carousel-dots" data-dots>
+              {% for img in images %}
+                <button type="button" class="carousel-dot {% if forloop.first %}active{% endif %}"
+                        data-index="{{ forloop.counter0 }}" aria-label="Go to image {{ forloop.counter }}"></button>
+              {% endfor %}
+            </div>
+            <span class="carousel-counter">
+              <span data-current>1</span> / {{ images|length }}
+            </span>
+          </div>
+        </div>
+
+        {# --- Download links under the carousel --- #}
+        <div style="margin-bottom:1.5rem; display:flex; flex-wrap:wrap; gap:0.5rem;">
+          {% for img in images %}
+            <a class="carousel-download" href="{{ img.image.url }}" download>
+              <span>⬇</span> دانلود عکس {{ forloop.counter }}
+            </a>
+          {% endfor %}
+        </div>
+
+      {% elif images|length == 1 %}
+        {# --- Single image --- #}
+        {% with img=images.0 %}
+          <div class="single-image">
+            <img src="{{ img.image.url }}" alt="{{ post.title }}">
+          </div>
+          <div style="margin-bottom:1.5rem;">
+            <a class="carousel-download" href="{{ img.image.url }}" download>
+              <span>⬇</span> دانلود عکس
+            </a>
+          </div>
+        {% endwith %}
+      {% else %}
+        <p style="color:#666;">این پست عکسی ندارد.</p>
+      {% endif %}
+    {% endwith %}
+
+    {# ---------- Description ---------- #}
+    <p style="line-height:1.8; margin-top:1rem;">{{ post.description|linebreaks }}</p>
+
+    {# ---------- Project file ---------- #}
     {% if post.has_file %}
       <div style="margin-top:1.5rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.4);">
-        <a class="btn-glass btn-glass-primary" href="{{ post.file.url }}" download>دانلود فایل پروژه</a>
+        <a class="btn-glass btn-glass-primary" href="{{ post.file.url }}" download>
+          ⬇ دانلود فایل پروژه
+        </a>
       </div>
     {% endif %}
 
+    {# ---------- Back link ---------- #}
     <p style="margin-top:2rem;">
       <a href="{% url 'posts:list' %}" style="font-weight:600; color:#333;">← بازگشت به گالری</a>
     </p>
   </article>
+
+  {# ---------- Carousel JS ---------- #}
+  <script>
+    document.querySelectorAll('[data-carousel]').forEach(function (carousel) {
+      const track = carousel.querySelector('[data-track]');
+      const slides = carousel.querySelectorAll('.carousel-slide');
+      const prevBtn = carousel.querySelector('[data-prev]');
+      const nextBtn = carousel.querySelector('[data-next]');
+      const dots = carousel.querySelectorAll('.carousel-dot');
+      const currentLabel = carousel.querySelector('[data-current]');
+      const total = slides.length;
+      let index = 0;
+
+      function update() {
+        track.style.transform = 'translateX(' + (-index * 100) + '%)';
+        // In RTL, translate direction is visual; using % of track width keeps it working.
+        // We rely on flex-direction row + natural order; for RTL layout we flip the sign.
+        // Detect RTL from the html element:
+        const isRtl = document.documentElement.dir === 'rtl';
+        track.style.transform = 'translateX(' + (isRtl ? (index * 100) : -index * 100) + '%)';
+
+        dots.forEach(function (d, i) {
+          d.classList.toggle('active', i === index);
+        });
+        if (currentLabel) currentLabel.textContent = index + 1;
+
+        prevBtn.disabled = index === 0;
+        nextBtn.disabled = index === total - 1;
+      }
+
+      prevBtn.addEventListener('click', function () {
+        if (index > 0) { index--; update(); }
+      });
+      nextBtn.addEventListener('click', function () {
+        if (index < total - 1) { index++; update(); }
+      });
+      dots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          index = parseInt(dot.dataset.index, 10);
+          update();
+        });
+      });
+
+      // Keyboard navigation
+      carousel.setAttribute('tabindex', '0');
+      carousel.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') { prevBtn.click(); }   // RTL: right = prev
+        if (e.key === 'ArrowLeft')  { nextBtn.click(); }   // RTL: left = next
+      });
+
+      update();
+    });
+  </script>
 {% endblock %}
