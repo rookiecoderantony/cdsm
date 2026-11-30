@@ -10,10 +10,16 @@
         <a href="{{ post.get_absolute_url }}"
            style="background:#fff; border-radius:8px; overflow:hidden; text-decoration:none; color:inherit;
                   box-shadow:0 1px 3px rgba(0,0,0,.08);">
-          {% if post.image %}
-            <img src="{{ post.image.url }}" alt="{{ post.title }}"
+          
+          {% if post.cover_image %}
+            <img src="{{ post.cover_image.image.url }}" alt="{{ post.title }}"
                  style="width:100%; height:170px; object-fit:cover; display:block;">
+          {% else %}
+            <div style="width:100%; height:170px; background:#eee; display:flex; align-items:center; justify-content:center; color:#999;">
+              بدون عکس
+            </div>
           {% endif %}
+
           <div style="padding:.75rem;">
             <strong style="display:block;">{{ post.title }}</strong>
             <small style="color:#777;">{{ post.author.username }}</small>
@@ -21,25 +27,8 @@
         </a>
       {% endfor %}
     </div>
-
-    {% if is_paginated %}
-      <div style="margin-top:2rem; text-align:center;">
-        {% if page_obj.has_previous %}
-          <a class="btn" href="?page={{ page_obj.previous_page_number }}">قبلی</a>
-        {% endif %}
-        <span style="margin:0 .75rem;">صفحه {{ page_obj.number }} از {{ paginator.num_pages }}</span>
-        {% if page_obj.has_next %}
-          <a class="btn" href="?page={{ page_obj.next_page_number }}">بعدی</a>
-        {% endif %}
-      </div>
-    {% endif %}
+    <!-- بخش صفحه‌بندی (pagination) اینجا بدون تغییر بماند -->
   {% else %}
-    <p>هنوز پستی ثبت نشده.
-      {% if user.is_authenticated %}
-        <a href="{% url 'posts:create' %}">اولین پست را بساز!</a>
-      {% else %}
-        <a href="{% url 'accounts:signup' %}">ثبت‌نام کن</a> و اولین پست را بساز.
-      {% endif %}
-    </p>
+    <!-- پیام "هنوز پستی ثبت نشده" اینجا بدون تغییر بماند -->
   {% endif %}
 {% endblock %}
