@@ -221,3 +221,36 @@ footer {
     padding-right: 1rem;
     font-weight: 600;
 }
+
+/* =========================================
+   File Input Styling
+   ========================================= */
+
+/* The container of the file input */
+.glass-card input[type="file"] {
+    width: 100%;
+    color: #333;
+    font-size: 0.9rem;
+    padding: 0.5rem 0;
+}
+
+/* The actual "Choose File" button */
+.glass-card input[type="file"]::file-selector-button {
+    background: rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    color: #111;
+    font-weight: 600;
+    cursor: pointer;
+    margin-left: 1rem; /* For RTL layout */
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.glass-card input[type="file"]::file-selector-button:hover {
+    background: rgba(255, 255, 255, 0.7);
+    transform: translateY(-1px);
+}
