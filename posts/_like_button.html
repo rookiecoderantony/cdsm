@@ -1,0 +1,17 @@
+{# Usage: {% include "posts/_like_button.html" with post=post is_liked=is_liked_only %} #}
+<div class="like-widget" data-post-id="{{ post.pk }}" data-liked="{% if is_liked_only %}true{% else %}false{% endif %}">
+  {% if user.is_authenticated %}
+    <button type="button" class="like-btn {% if is_liked_only %}liked{% endif %}"
+            data-url="{% url 'interactions:toggle_like' post.pk %}"
+            aria-label="{% if is_liked_only %}Unlike{% else %}Like{% endif %}">
+      <span class="heart">{% if is_liked_only %}❤️{% else %}🤍{% endif %}</span>
+      <span class="like-count">{{ post.likes_count|default:post.likes.count }}</span>
+    </button>
+  {% else %}
+    <a href="{% url 'accounts:login' %}?next={{ request.path }}"
+       class="like-btn" aria-label="Login to like">
+      <span class="heart">🤍</span>
+      <span class="like-count">{{ post.likes_count|default:post.likes.count }}</span>
+    </a>
+  {% endif %}
+</div>

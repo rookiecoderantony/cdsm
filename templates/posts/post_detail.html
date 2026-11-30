@@ -85,8 +85,9 @@
     <p style="line-height:1.8; margin:0;">{{ post.description|linebreaks }}</p>
   </div>
 
-  <!-- Box 4: Extra Buttons (Project File & Back to Gallery) -->
-  <div class="glass-card" style="padding:1rem; display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
+    <!-- Box 4: Extra Buttons (Like, Project File, Back to Gallery) -->
+  <div class="glass-card" style="padding:1rem; display:flex; justify-content:center; gap:1rem; flex-wrap:wrap; align-items:center;">
+    {% include "posts/_like_button.html" with post=post is_liked_only=is_liked %}
     {% if post.has_file %}
       <a class="btn-glass btn-glass-primary" href="{{ post.file.url }}" download>
         ⬇ دانلود فایل پروژه

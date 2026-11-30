@@ -39,5 +39,45 @@
 
   <footer>CDSM — Car Design Social Media</footer>
 
+
+    <script>
+    // Global like handler — works on any page
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('.like-btn[data-url]');
+      if (!btn) return;
+      e.preventDefault();
+
+      const widget = btn.closest('.like-widget');
+      const url = btn.dataset.url;
+
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': getCookie('csrftoken'),
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          const heart = btn.querySelector('.heart');
+          const count = btn.querySelector('.like-count');
+          if (data.liked) {
+            btn.classList.add('liked');
+            heart.textContent = '❤️';
+          } else {
+            btn.classList.remove('liked');
+            heart.textContent = '🤍';
+          }
+          count.textContent = data.count;
+        })
+        .catch(function (err) { console.error('Like failed:', err); });
+    });
+
+    function getCookie(name) {
+      const value = '; ' + document.cookie;
+      const parts = value.split('; ' + name + '=');
+      if (parts.length === 2) return parts.pop().split(';').shift();
+    }
+  </script>
 </body>
 </html>

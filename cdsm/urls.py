@@ -9,6 +9,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("accounts.urls", namespace="accounts")),
     path("u/<str:username>/", accounts_views.profile_view, name="profile"),
+    path("", include("interactions.urls", namespace="interactions")),  # ← اضافه شد
     path("", include("posts.urls", namespace="posts")),
 ]
 

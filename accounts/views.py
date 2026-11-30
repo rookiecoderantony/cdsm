@@ -33,20 +33,15 @@ class UserLoginView(LoginView):
 
 
 def profile_view(request, username):
-    """Public profile page — shows user info + their posts."""
+    from django.db.models import Count
     from posts.models import Post
 
     user = get_object_or_404(User, username=username)
-    posts = Post.objects.filter(author=user).prefetch_related("images")
-
-    return render(
-        request,
-        "accounts/profile.html",
-        {
-            "profile_user": user,
-            "posts": posts,
-        },
+    posts = Post.objects.filter(author=user).prefetch_related("images").annotate(
+        likes_count=Count("likes", distinct=True)
     )
+
+    return render(request, "accounts/profile.html", {"profile_user": user, "posts": posts})
 
 
 class ProfileEditView(LoginRequiredMixin, CreateView):
