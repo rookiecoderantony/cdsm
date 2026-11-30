@@ -3,7 +3,7 @@ from django.contrib.auth.models import User
 
 
 class SignUpForm(UserCreationForm):
-    """فرم ثبت‌نام ساده: username + password1 + password2."""
+    """Simple signup form: username + password1 + password2."""
 
     class Meta(UserCreationForm.Meta):
         model = User
@@ -12,4 +12,4 @@ class SignUpForm(UserCreationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
-            field.widget.attrs.setdefault("class", "form-control")
+            field.widget.attrs.setdefault("class", "form-control-glass")

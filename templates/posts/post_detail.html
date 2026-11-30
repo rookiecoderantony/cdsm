@@ -2,7 +2,7 @@
 {% block title %}{{ post.title }}{% endblock %}
 
 {% block content %}
-  <article style="background:#fff; padding:1.5rem; border-radius:8px;">
+   <article class="glass-card" style="padding:1.5rem;"></article>
     <h1 style="margin-top:0;">{{ post.title }}</h1>
     <p style="color:#777; font-size:.9rem;">
       نویسنده: <strong>{{ post.author.username }}</strong>
@@ -23,7 +23,7 @@
 
     {% if post.has_file %}
       <div style="margin-top:1.5rem; padding-top:1rem; border-top:1px solid #eee;">
-        <a class="btn" href="{{ post.file.url }}" download>دانلود فایل پروژه</a>
+        <a class="btn-glass btn-glass-primary" download>دانلود فایل پروژه</a>
       </div>
     {% endif %}
 

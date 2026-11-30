@@ -1,25 +1,147 @@
- * { box-sizing: border-box; }
+/* =========================================
+   Liquid Glass Theme — CDSM
+   ========================================= */
+
+/* Gradient background for the whole page */
+body {
+    margin: 0;
+    min-height: 100vh;
+    /* Soft mesh gradient (blue -> purple -> pink) */
+    background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 50%, #f093fb 100%);
+    background-attachment: fixed;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #222;
+}
+
+
+* { box-sizing: border-box; }
     body { margin: 0; font-family: Tahoma, sans-serif; background: #f4f4f6; color: #222; }
-    header { background: #111; color: #fff; padding: 1rem 2rem;
-             display: flex; justify-content: space-between; align-items: center;
-             flex-wrap: wrap; gap: .5rem; }
-    header a { color: #fff; text-decoration: none; }
-    header .brand { font-weight: bold; font-size: 1.2rem; letter-spacing: 1px; }
-    nav { display: flex; gap: 1rem; align-items: center; }
-    nav .user { color: #bbb; font-size: .9rem; }
-    .container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
-    .messages { list-style: none; padding: 0; margin: 0 0 1rem; }
-    .messages li { background: #e7f5e7; border: 1px solid #b8d8b8;
-                   padding: .6rem 1rem; border-radius: 6px; margin-bottom: .5rem; }
-    footer { text-align: center; padding: 2rem 1rem; color: #888; font-size: .85rem; }
-    .form-control { width: 100%; padding: .5rem; margin-top: .25rem;
-                    border: 1px solid #ccc; border-radius: 6px; font-family: inherit; }
-    .btn { display: inline-block; padding: .6rem 1.2rem; background: #111; color: #fff;
-           border: none; border-radius: 6px; cursor: pointer; text-decoration: none; }
-    .btn:hover { background: #333; }
-    .logout-form { display: inline; margin: 0; }
-    .logout-form button { background: none; border: none; color: #fff;
-                          cursor: pointer; padding: 0; font: inherit; }
+    /* Header — glass style */
+header {
+    background: rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+header a { color: #111; text-decoration: none; }
+header .brand { font-weight: 800; font-size: 1.3rem; letter-spacing: 1px; }
+
+nav { display: flex; gap: 1rem; align-items: center; }
+nav .user { color: #444; font-size: 0.9rem; }
+
+.logout-form { display: inline; margin: 0; }
+.logout-form button { 
+    background: none; 
+    border: none; 
+    color: #111; 
+    cursor: pointer; 
+    padding: 0; 
+    font: inherit; 
+    font-weight: 600;
+}
     .errorlist { color: #b00020; list-style: none; padding: 0; margin: .25rem 0; font-size: .85rem; }
     form p { margin: .5rem 0; }
     form label { display: block; font-size: .9rem; color: #333; margin-bottom: .15rem; }
+
+
+/* =========================================
+   Glass Utilities
+   ========================================= */
+
+/* Main glass card — used for post cards, forms, etc. */
+.glass-card {
+    background: rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px); /* For Safari */
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 24px;
+    box-shadow:
+        0 8px 32px rgba(31, 38, 135, 0.15),
+        inset 0 1px 1px rgba(255, 255, 255, 0.8);
+    transition: all 0.3s ease;
+}
+
+/* Hover effect for interactive cards */
+a.glass-card:hover {
+    transform: translateY(-4px);
+    box-shadow:
+        0 12px 40px rgba(31, 38, 135, 0.25),
+        inset 0 1px 1px rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.55);
+}
+
+/* Glass button */
+.btn-glass {
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    color: #1a1a1a;
+    padding: 0.6rem 1.2rem;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.2s ease;
+}
+
+.btn-glass:hover {
+    background: rgba(255, 255, 255, 0.45);
+    transform: translateY(-1px);
+}
+
+/* Primary glass button (accent color) */
+.btn-glass-primary {
+    background: rgba(100, 130, 255, 0.6);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.4);
+}
+.btn-glass-primary:hover {
+    background: rgba(100, 130, 255, 0.8);
+}
+
+/* Form controls */
+.form-control-glass {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 1rem;
+    color: #222;
+    transition: background 0.2s, border 0.2s;
+    margin-bottom: 1rem;
+}
+
+.form-control-glass:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.6);
+    border-color: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 0 0 3px rgba(100, 130, 255, 0.2);
+}
+
+
+.messages { list-style: none; padding: 0; margin: 0 0 1rem; }
+.messages li {
+    background: rgba(100, 200, 120, 0.4);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    padding: 0.8rem 1.2rem;
+    border-radius: 12px;
+    margin-bottom: 0.5rem;
+    color: #0a3d1e;
+    font-weight: 600;
+}

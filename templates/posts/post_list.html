@@ -7,9 +7,7 @@
   {% if posts %}
     <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:1rem;">
       {% for post in posts %}
-        <a href="{{ post.get_absolute_url }}"
-           style="background:#fff; border-radius:8px; overflow:hidden; text-decoration:none; color:inherit;
-                  box-shadow:0 1px 3px rgba(0,0,0,.08);">
+       <a href="{{ post.get_absolute_url }}" class="glass-card" style="overflow:hidden; text-decoration:none; color:inherit;"></a>
           
           {% if post.cover_image %}
             <img src="{{ post.cover_image.image.url }}" alt="{{ post.title }}"
