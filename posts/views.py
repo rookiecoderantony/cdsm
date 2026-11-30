@@ -1,8 +1,9 @@
+from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import CreateView, DetailView, ListView
 
 from .forms import PostForm
-from .models import Post
+from .models import Post, PostImage
 
 
 class PostListView(ListView):
@@ -11,11 +12,17 @@ class PostListView(ListView):
     context_object_name = "posts"
     paginate_by = 12
 
+    def get_queryset(self):
+        return Post.objects.prefetch_related("images")
+
 
 class PostDetailView(DetailView):
     model = Post
     template_name = "posts/post_detail.html"
     context_object_name = "post"
+
+    def get_queryset(self):
+        return Post.objects.prefetch_related("images")
 
 
 class PostCreateView(LoginRequiredMixin, CreateView):
@@ -25,4 +32,11 @@ class PostCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.author = self.request.user
-        return super().form_valid(form)
+        response = super().form_valid(form)
+
+        images = form.cleaned_data.get("images", [])
+        for index, image in enumerate(images):
+            PostImage.objects.create(post=self.object, image=image, order=index)
+
+        messages.success(self.request, "Post published successfully.")
+        return response
