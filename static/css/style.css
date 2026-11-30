@@ -332,6 +332,7 @@ footer {
 .carousel-btn-next { left: 1rem; }
 
 /* Info bar under the image (dots + counter) */
+/*
 .carousel-info {
     display: flex;
     justify-content: space-between;
@@ -343,7 +344,7 @@ footer {
     border-top: 1px solid rgba(255, 255, 255, 0.4);
     border-radius: 0 0 20px 20px;
     margin-top: -4px;
-}
+}*/
 
 .carousel-dots {
     display: flex;
@@ -407,4 +408,60 @@ footer {
     max-height: 70vh;
     object-fit: contain;
     display: block;
+}
+
+/* =========================================
+   New Post Detail Layout (Boxed Controls)
+   ========================================= */
+
+/* Controls Box Layout */
+.controls-box {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+}
+
+.nav-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap; /* Prevents overflow on small screens */
+}
+
+/* Arrows inside the box */
+.nav-controls .carousel-btn {
+    position: static; /* Removes absolute positioning */
+    transform: none;
+    width: 40px;
+    height: 40px;
+    font-size: 1.2rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.nav-controls .carousel-btn:hover {
+    transform: scale(1.1);
+}
+
+.download-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+}
+
+.download-controls .btn-glass {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.8rem;
+}
+
+/* Adjust carousel image to fit nicely in its box */
+.carousel {
+    border-radius: 12px; /* Slightly smaller radius inside the box */
+    margin-bottom: 0;
+}
+
+.carousel-btn-prev, .carousel-btn-next {
+    /* reset old absolute rules */
+    position: static;
 }
