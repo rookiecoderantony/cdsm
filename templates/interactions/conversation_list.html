@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}پیام‌ها{% endblock %}
+
+{% block content %}
+  <div class="glass-card" style="padding:1.5rem; margin-bottom:1.5rem;">
+    <h1 style="margin:0;">پیام‌ها</h1>
+    {% if total_unread %}
+      <p style="margin:0.5rem 0 0; color:#b00020; font-weight:600;">
+        {{ total_unread }} پیام خوانده‌نشده
+      </p>
+    {% endif %}
+  </div>
+
+  {% if items %}
+    <div style="display:flex; flex-direction:column; gap:0.75rem;">
+      {% for item in items %}
+        <a href="{% url 'interactions:conversation_detail' item.conversation.pk %}"
+           class="glass-card conv-item" style="padding:1rem; text-decoration:none; color:inherit; display:flex; align-items:center; gap:1rem;">
+          {% if item.other.profile.has_avatar %}
+            <img src="{{ item.other.profile.avatar.url }}" alt="{{ item.other.username }}"
+                 style="width:48px; height:48px; border-radius:50%; object-fit:cover; flex-shrink:0;">
+          {% else %}
+            <div style="width:48px; height:48px; border-radius:50%; background:rgba(255,255,255,0.5);
+                        display:flex; align-items:center; justify-content:center;
+                        font-weight:bold; color:#555; font-size:1.2rem; flex-shrink:0;">
+              {{ item.other.username|first|upper }}
+            </div>
+          {% endif %}
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+              <strong>{{ item.other.username }}</strong>
+              {% if item.last %}
+                <small style="color:#777;">{{ item.last.created_at|date:"m/d H:i" }}</small>
+              {% endif %}
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-top:0.25rem;">
+              <span style="color:#555; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                {% if item.last %}
+                  {% if item.last.sender == user %}تو: {% endif %}{{ item.last.body|truncatechars:50 }}
+                {% else %}
+                  (هنوز پیامی نیست)
+                {% endif %}
+              </span>
+              {% if item.unread %}
+                <span style="background:#e53935; color:#fff; padding:0.15rem 0.55rem; border-radius:10px; font-size:0.75rem; font-weight:700; flex-shrink:0;">
+                  {{ item.unread }}
+                </span>
+              {% endif %}
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="glass-card" style="padding:2rem; text-align:center;">
+      <p style="margin:0 0 1rem;">هنوز مکالمه‌ای نداری.</p>
+      <p style="color:#666; font-size:0.9rem;">از صفحه‌ی پروفایل هر کاربر، دکمه‌ی «ارسال پیام» را بزن.</p>
+    </div>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% if msg.sender == user %}
+  <div style="align-self:flex-end; max-width:75%; background:rgba(100,130,255,0.6); color:#fff;
+              padding:0.5rem 0.9rem; border-radius:16px 16px 4px 16px; word-wrap:break-word;">
+    {{ msg.body|linebreaksbr }}
+    <div style="font-size:0.7rem; opacity:0.8; margin-top:0.25rem; text-align:left;">
+      {{ msg.created_at|date:"H:i" }}
+    </div>
+  </div>
+{% else %}
+  <div style="align-self:flex-start; max-width:75%; background:rgba(255,255,255,0.55); color:#222;
+              padding:0.5rem 0.9rem; border-radius:16px 16px 16px 4px; word-wrap:break-word;">
+    {{ msg.body|linebreaksbr }}
+    <div style="font-size:0.7rem; color:#666; margin-top:0.25rem;">
+      {{ msg.created_at|date:"H:i" }}
+    </div>
+  </div>
+{% endif %}

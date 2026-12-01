@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}گفتگو با {{ other.username }}{% endblock %}
+
+{% block content %}
+  <div class="glass-card" style="padding:1rem 1.5rem; margin-bottom:1rem; display:flex; align-items:center; gap:1rem;">
+    <a href="{% url 'interactions:conversation_list' %}" style="font-weight:700; color:#333; text-decoration:none;">←</a>
+    {% if other.profile.has_avatar %}
+      <img src="{{ other.profile.avatar.url }}" alt="{{ other.username }}"
+           style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
+    {% else %}
+      <div style="width:40px; height:40px; border-radius:50%; background:rgba(255,255,255,0.5);
+                  display:flex; align-items:center; justify-content:center;
+                  font-weight:bold; color:#555;">
+        {{ other.username|first|upper }}
+      </div>
+    {% endif %}
+    <a href="{% url 'profile' other.username %}" style="text-decoration:none; color:#111; font-weight:700;">
+      {{ other.username }}
+    </a>
+  </div>
+
+  <div class="glass-card" style="padding:1rem; display:flex; flex-direction:column; max-height:70vh;">
+    <div id="messages-container" style="flex:1; overflow-y:auto; padding:0.5rem; display:flex; flex-direction:column; gap:0.5rem;">
+      {% for msg in messages %}
+        {% include "interactions/_message_bubble.html" with msg=msg user=user %}
+      {% empty %}
+        <p id="no-messages" style="color:#777; text-align:center; margin:auto;">اولین پیام را بفرست!</p>
+      {% endfor %}
+    </div>
+
+    <form id="message-form" data-url="{% url 'interactions:send_message' conversation.pk %}"
+          style="display:flex; gap:0.5rem; margin-top:0.75rem;">
+      {% csrf_token %}
+      <textarea name="body" rows="1" placeholder="پیام خود را بنویسید..."
+                class="form-control-glass" style="flex:1; margin-bottom:0; resize:none;"></textarea>
+      <button type="submit" class="btn-glass btn-glass-primary">ارسال</button>
+    </form>
+    <p id="message-error" style="color:#b00020; margin:0.25rem 0 0; font-size:0.85rem;"></p>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('message-form');
+      const list = document.getElementById('messages-container');
+      const error = document.getElementById('message-error');
+      const convId = '{{ conversation.pk }}';
+      let lastCount = {{ messages|length }};
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const body = form.querySelector('textarea[name="body"]').value.trim();
+        if (!body) return;
+        error.textContent = '';
+
+        fetch(form.dataset.url, {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+          body: new FormData(form),
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (!data.ok) { error.textContent = data.error || 'خطا در ارسال پیام.'; return; }
+            const noMsg = document.getElementById('no-messages');
+            if (noMsg) noMsg.remove();
+            list.insertAdjacentHTML('beforeend', data.html);
+            form.querySelector('textarea').value = '';
+            list.scrollTop = list.scrollHeight;
+            lastCount = data.count;
+          })
+          .catch(function () { error.textContent = 'خطای شبکه. دوباره تلاش کن.'; });
+      });
+
+      // Poll for new messages every 5s
+      setInterval(function () {
+        fetch('/messages/' + convId + '/poll/?after=' + lastCount, {
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (data.new && data.new.length > 0) {
+              data.new.forEach(function (item) {
+                list.insertAdjacentHTML('beforeend', item.html);
+              });
+              lastCount += data.new.length;
+              list.scrollTop = list.scrollHeight;
+            }
+          })
+          .catch(function () {});
+      }, 5000);
+
+      list.scrollTop = list.scrollHeight;
+
+      function getCookie(name) {
+        const value = '; ' + document.cookie;
+        const parts = value.split('; ' + name + '=');
+        if (parts.length === 2) return parts.pop().split(';').shift();
+      }
+    })();
+  </script>
+{% endblock %}

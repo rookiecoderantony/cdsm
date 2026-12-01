@@ -11,9 +11,18 @@
 
   <header>
     <a href="{% url 'posts:list' %}" class="brand">CDSM</a>
-           <nav>
+    <nav>
       {% if user.is_authenticated %}
         <a href="{% url 'posts:create' %}" class="btn-glass btn-glass-primary" style="padding:.4rem 1rem;">+ پست جدید</a>
+
+        {# Messages icon with unread badge #}
+        <a href="{% url 'interactions:conversation_list' %}" class="btn-glass" style="padding:.4rem 0.8rem; position:relative;">
+          💬
+          <span id="unread-badge" style="display:none; position:absolute; top:-6px; right:-6px;
+                background:#e53935; color:#fff; border-radius:10px; font-size:0.7rem;
+                padding:0.1rem 0.4rem; font-weight:700;">0</span>
+        </a>
+
         <a href="{% url 'profile' user.username %}" class="user" style="font-weight:600; text-decoration:none;">
           {{ user.username }}
         </a>
@@ -39,15 +48,20 @@
 
   <footer>CDSM — Car Design Social Media</footer>
 
+  <script>
+    // ---------- CSRF cookie helper ----------
+    function getCookie(name) {
+      const value = '; ' + document.cookie;
+      const parts = value.split('; ' + name + '=');
+      if (parts.length === 2) return parts.pop().split(';').shift();
+    }
 
-    <script>
-    // Global like handler — works on any page
+    // ---------- Like handler (global) ----------
     document.addEventListener('click', function (e) {
       const btn = e.target.closest('.like-btn[data-url]');
       if (!btn) return;
       e.preventDefault();
 
-      const widget = btn.closest('.like-widget');
       const url = btn.dataset.url;
 
       fetch(url, {
@@ -72,7 +86,44 @@
         })
         .catch(function (err) { console.error('Like failed:', err); });
     });
-        // Global comment form handler
+
+    // ---------- Follow handler (global) ----------
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('.follow-btn');
+      if (!btn) return;
+      e.preventDefault();
+
+      const url = btn.dataset.url;
+      btn.disabled = true;
+
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': getCookie('csrftoken'),
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data.ok) {
+            console.error(data.error);
+            return;
+          }
+          if (data.is_following) {
+            btn.classList.add('following');
+            btn.textContent = 'دنبال می‌کنی ✓';
+          } else {
+            btn.classList.remove('following');
+            btn.textContent = 'دنبال کردن';
+          }
+          const counter = document.getElementById('followers-count');
+          if (counter) counter.textContent = data.followers_count;
+        })
+        .catch(function (err) { console.error('Follow failed:', err); })
+        .finally(function () { btn.disabled = false; });
+    });
+
+    // ---------- Comment form handler (global) ----------
     document.addEventListener('submit', function (e) {
       const form = e.target.closest('#comment-form');
       if (!form) return;
@@ -119,47 +170,30 @@
           submitBtn.disabled = false;
         });
     });
-    function getCookie(name) {
-      const value = '; ' + document.cookie;
-      const parts = value.split('; ' + name + '=');
-      if (parts.length === 2) return parts.pop().split(';').shift();
-    }
 
-        // Follow button handler
-    document.addEventListener('click', function (e) {
-      const btn = e.target.closest('.follow-btn');
-      if (!btn) return;
-      e.preventDefault();
-
-      const url = btn.dataset.url;
-      btn.disabled = true;
-
-      fetch(url, {
-        method: 'POST',
-        headers: {
-          'X-CSRFToken': getCookie('csrftoken'),
-          'X-Requested-With': 'XMLHttpRequest',
-        },
+    // ---------- Unread messages badge (polling every 15s) ----------
+    {% if user.is_authenticated %}
+    function refreshUnread() {
+      fetch('{% url "interactions:unread_count" %}', {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
       })
         .then(function (r) { return r.json(); })
         .then(function (data) {
-          if (!data.ok) {
-            console.error(data.error);
-            return;
-          }
-          if (data.is_following) {
-            btn.classList.add('following');
-            btn.textContent = 'دنبال می‌کنی ✓';
+          const badge = document.getElementById('unread-badge');
+          if (!badge) return;
+          if (data.count > 0) {
+            badge.textContent = data.count;
+            badge.style.display = 'inline-block';
           } else {
-            btn.classList.remove('following');
-            btn.textContent = 'دنبال کردن';
+            badge.style.display = 'none';
           }
-          const counter = document.getElementById('followers-count');
-          if (counter) counter.textContent = data.followers_count;
         })
-        .catch(function (err) { console.error('Follow failed:', err); })
-        .finally(function () { btn.disabled = false; });
-    });
+        .catch(function () {});
+    }
+    refreshUnread();
+    setInterval(refreshUnread, 15000);
+    {% endif %}
   </script>
+
 </body>
 </html>

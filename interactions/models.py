@@ -54,3 +54,80 @@ class Follow(models.Model):
 
     def __str__(self) -> str:
         return f"{self.follower.username} → {self.following.username}"
+
+
+
+class Conversation(models.Model):
+    """A 1-on-1 conversation between two users."""
+    user1 = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="conversations_as_user1",
+    )
+    user2 = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="conversations_as_user2",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
+        verbose_name = "Conversation"
+        verbose_name_plural = "Conversations"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user1", "user2"],
+                name="unique_conversation_pair",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user1.username} ↔ {self.user2.username}"
+
+    @classmethod
+    def between(cls, a, b):
+        """Return existing conversation between a and b, or None. Order-independent."""
+        if a == b:
+            return None
+        # Always store users sorted by id, so we don't create duplicates
+        u1, u2 = (a, b) if a.id < b.id else (b, a)
+        return cls.objects.filter(user1=u1, user2=u2).first()
+
+    @classmethod
+    def get_or_create_between(cls, a, b):
+        if a == b:
+            return None, False
+        u1, u2 = (a, b) if a.id < b.id else (b, a)
+        return cls.objects.get_or_create(user1=u1, user2=u2)
+
+    def other_user(self, user):
+        return self.user2 if self.user1 == user else self.user1
+
+    def last_message(self):
+        return self.messages.order_by("-created_at").first()
+
+
+class Message(models.Model):
+    conversation = models.ForeignKey(
+        Conversation,
+        on_delete=models.CASCADE,
+        related_name="messages",
+    )
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="sent_messages",
+    )
+    body = models.TextField(max_length=2000)
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        verbose_name = "Message"
+        verbose_name_plural = "Messages"
+
+    def __str__(self) -> str:
+        return f"From {self.sender.username}: {self.body[:30]}"

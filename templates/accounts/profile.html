@@ -38,10 +38,13 @@
     </div>
 
     {# Action buttons #}
-    <div style="margin-top:1rem;">
+    <div style="margin-top:1rem; display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap;">
       {% if is_self %}
         <a href="{% url 'accounts:profile_edit' %}" class="btn-glass btn-glass-primary">
           ویرایش پروفایل
+        </a>
+        <a href="{% url 'interactions:conversation_list' %}" class="btn-glass">
+          پیام‌های من
         </a>
       {% elif user.is_authenticated %}
         <button type="button"
@@ -49,6 +52,9 @@
                 data-url="{% url 'interactions:toggle_follow' profile_user.username %}">
           {% if is_following %}دنبال می‌کنی ✓{% else %}دنبال کردن{% endif %}
         </button>
+        <a href="{% url 'interactions:start_conversation' profile_user.username %}" class="btn-glass">
+          ارسال پیام
+        </a>
       {% else %}
         <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn-glass">
           برای دنبال کردن وارد شو
