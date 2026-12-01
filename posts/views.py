@@ -3,12 +3,14 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Count
 from django.shortcuts import redirect  # noqa: F401 (used in some setups)
 from django.views.generic import CreateView, DetailView, ListView
-
+from django.db.models import Count, Q
 from interactions.forms import CommentForm
 
 from .forms import PostForm
 from .models import Post, PostImage
 
+
+from django.db.models import Count, Q
 
 class PostListView(ListView):
     model = Post
@@ -17,10 +19,32 @@ class PostListView(ListView):
     paginate_by = 12
 
     def get_queryset(self):
-        return Post.objects.prefetch_related("images").annotate(
+        qs = Post.objects.prefetch_related("images").annotate(
             likes_count=Count("likes", distinct=True),
             comments_count=Count("comments", distinct=True),
         )
+
+        # Search query
+        q = self.request.GET.get("q", "").strip()
+        if q:
+            qs = qs.filter(
+                Q(title__icontains=q) | Q(description__icontains=q)
+            )
+
+        # Filter by content type
+        filter_type = self.request.GET.get("filter", "all")
+        if filter_type == "model":
+            qs = qs.exclude(model_file="").exclude(model_file__isnull=True)
+        elif filter_type == "file":
+            qs = qs.exclude(file="").exclude(file__isnull=True)
+
+        return qs
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["search_query"] = self.request.GET.get("q", "")
+        ctx["current_filter"] = self.request.GET.get("filter", "all")
+        return ctx
 
 
 class PostDetailView(DetailView):
