@@ -3,14 +3,31 @@
 
 {% block content %}
 
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
     <h1 style="margin:0;">گالری طراحی خودرو</h1>
   </div>
+
+  {# ---------- Feed Tabs ---------- #}
+  {% if user.is_authenticated %}
+    <div class="feed-tabs">
+      <a href="?feed=all{% if search_query %}&q={{ search_query }}{% endif %}{% if current_filter != 'all' %}&filter={{ current_filter }}{% endif %}"
+         class="feed-tab {% if current_feed == 'all' %}active{% endif %}">
+        همه پست‌ها
+      </a>
+      <a href="?feed=following{% if search_query %}&q={{ search_query }}{% endif %}{% if current_filter != 'all' %}&filter={{ current_filter }}{% endif %}"
+         class="feed-tab {% if current_feed == 'following' %}active{% endif %}">
+        فید من
+      </a>
+    </div>
+  {% endif %}
 
   {# ---------- Search + Filter Bar ---------- #}
   <div class="glass-card" style="padding:1rem; margin-bottom:1.5rem;">
     <form method="get" action="{% url 'posts:list' %}" style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
-      
+
+      {# Preserve feed in hidden input so search doesn't lose it #}
+      <input type="hidden" name="feed" value="{{ current_feed }}">
+
       <input type="text" name="q" value="{{ search_query }}"
              placeholder="جستجو در عنوان یا توضیحات..."
              class="form-control-glass"
@@ -25,7 +42,7 @@
       <button type="submit" class="btn-glass btn-glass-primary">جستجو</button>
 
       {% if search_query or current_filter != 'all' %}
-        <a href="{% url 'posts:list' %}" class="btn-glass">پاک کردن</a>
+        <a href="?feed={{ current_feed }}" class="btn-glass">پاک کردن</a>
       {% endif %}
     </form>
 
@@ -81,7 +98,9 @@
                     {{ post.author.username|first|upper }}
                   </div>
                 {% endif %}
-                <small style="color:#444;">{{ post.author.username }}</small>
+                <a href="{% url 'profile' post.author.username %}" style="text-decoration:none; color:#444;">
+                  <small>{{ post.author.username }}</small>
+                </a>
               </div>
 
               <div style="display:flex; align-items:center; gap:0.4rem;">
@@ -98,23 +117,31 @@
       {% endfor %}
     </div>
 
-    {# Pagination #}
+    {# Pagination — preserve feed, q, filter #}
     {% if is_paginated %}
       <div style="margin-top:2rem; text-align:center;">
         {% if page_obj.has_previous %}
-          <a class="btn-glass" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_filter != 'all' %}&filter={{ current_filter }}{% endif %}">قبلی</a>
+          <a class="btn-glass" href="?page={{ page_obj.previous_page_number }}&feed={{ current_feed }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_filter != 'all' %}&filter={{ current_filter }}{% endif %}">قبلی</a>
         {% endif %}
         <span style="margin:0 1rem;">صفحه {{ page_obj.number }} از {{ paginator.num_pages }}</span>
         {% if page_obj.has_next %}
-          <a class="btn-glass" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_filter != 'all' %}&filter={{ current_filter }}{% endif %}">بعدی</a>
+          <a class="btn-glass" href="?page={{ page_obj.next_page_number }}&feed={{ current_feed }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_filter != 'all' %}&filter={{ current_filter }}{% endif %}">بعدی</a>
         {% endif %}
       </div>
     {% endif %}
   {% else %}
     <div class="glass-card" style="padding:2rem; text-align:center;">
-      {% if search_query or current_filter != 'all' %}
+      {% if current_feed == 'following' %}
+        {% if not user.is_authenticated %}
+          <p style="font-weight:600; margin:0 0 1rem;">برای دیدن فید شخصی باید وارد شوی.</p>
+          <a href="{% url 'accounts:login' %}?next={% url 'posts:list' %}?feed=following" class="btn-glass btn-glass-primary">ورود</a>
+        {% else %}
+          <p style="font-weight:600; margin:0 0 1rem;">هنوز کسی را دنبال نکرده‌ای یا کسی که دنبال می‌کنی پستی ندارد.</p>
+          <a href="{% url 'posts:list' %}" class="btn-glass">مشاهده همه پست‌ها</a>
+        {% endif %}
+      {% elif search_query or current_filter != 'all' %}
         <p style="font-weight:600; margin:0 0 1rem;">نتیجه‌ای پیدا نشد.</p>
-        <a href="{% url 'posts:list' %}" class="btn-glass">مشاهده همه پست‌ها</a>
+        <a href="?feed={{ current_feed }}" class="btn-glass">پاک کردن فیلترها</a>
       {% else %}
         <p style="font-weight:600;">هنوز پستی ثبت نشده.
           {% if user.is_authenticated %}

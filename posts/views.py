@@ -1,16 +1,12 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Count
 from django.shortcuts import redirect  # noqa: F401 (used in some setups)
 from django.views.generic import CreateView, DetailView, ListView
 from django.db.models import Count, Q
 from interactions.forms import CommentForm
-
 from .forms import PostForm
 from .models import Post, PostImage
 
-
-from django.db.models import Count, Q
 
 class PostListView(ListView):
     model = Post
@@ -23,6 +19,16 @@ class PostListView(ListView):
             likes_count=Count("likes", distinct=True),
             comments_count=Count("comments", distinct=True),
         )
+
+        # Feed mode: "all" (default) or "following"
+        feed = self.request.GET.get("feed", "all")
+        if feed == "following" and self.request.user.is_authenticated:
+            user = self.request.user
+            # Posts by users the current user follows + own posts
+            following_ids = user.following.values_list("following_id", flat=True)
+            qs = qs.filter(
+                Q(author__in=following_ids) | Q(author=user)
+            )
 
         # Search query
         q = self.request.GET.get("q", "").strip()
@@ -44,8 +50,8 @@ class PostListView(ListView):
         ctx = super().get_context_data(**kwargs)
         ctx["search_query"] = self.request.GET.get("q", "")
         ctx["current_filter"] = self.request.GET.get("filter", "all")
+        ctx["current_feed"] = self.request.GET.get("feed", "all")
         return ctx
-
 
 class PostDetailView(DetailView):
     model = Post
