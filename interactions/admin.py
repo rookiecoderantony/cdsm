@@ -1,7 +1,5 @@
 from django.contrib import admin
-
-from .models import Comment, Like
-
+from .models import Comment, Follow, Like
 
 @admin.register(Like)
 class LikeAdmin(admin.ModelAdmin):
@@ -19,3 +17,9 @@ class CommentAdmin(admin.ModelAdmin):
     def body_preview(self, obj):
         return obj.body[:60] + ("..." if len(obj.body) > 60 else "")
     body_preview.short_description = "Body"
+
+
+@admin.register(Follow)
+class FollowAdmin(admin.ModelAdmin):
+    list_display = ("follower", "following", "created_at")
+    search_fields = ("follower__username", "following__username")

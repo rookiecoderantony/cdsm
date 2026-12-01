@@ -42,8 +42,24 @@ def profile_view(request, username):
         comments_count=Count("comments", distinct=True),
     )
 
-    return render(request, "accounts/profile.html", {"profile_user": user, "posts": posts})
+    followers_count = user.followers.count()
+    following_count = user.following.count()
 
+    is_following = False
+    is_self = False
+    if request.user.is_authenticated:
+        is_self = request.user == user
+        if not is_self:
+            is_following = request.user.following.filter(following=user).exists()
+
+    return render(request, "accounts/profile.html", {
+        "profile_user": user,
+        "posts": posts,
+        "followers_count": followers_count,
+        "following_count": following_count,
+        "is_following": is_following,
+        "is_self": is_self,
+    })
 
 class ProfileEditView(LoginRequiredMixin, CreateView):
     """Edit own profile (avatar + bio)."""

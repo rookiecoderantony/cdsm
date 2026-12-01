@@ -21,15 +21,40 @@
       <p style="color:#444; max-width:600px; margin:0 auto;">{{ profile_user.profile.bio }}</p>
     {% endif %}
 
-    <p style="color:#666; font-size:0.9rem; margin-top:1rem;">
-      عضو از {{ profile_user.date_joined|date:"Y/m/d" }} — {{ posts|length }} پست
-    </p>
+    {# Stats: posts / followers / following #}
+    <div class="profile-stats">
+      <div class="profile-stat">
+        <strong>{{ posts|length }}</strong>
+        <span>پست</span>
+      </div>
+      <div class="profile-stat">
+        <strong id="followers-count">{{ followers_count }}</strong>
+        <span>فالوور</span>
+      </div>
+      <div class="profile-stat">
+        <strong>{{ following_count }}</strong>
+        <span>فالووینگ</span>
+      </div>
+    </div>
 
-    {% if user == profile_user %}
-      <a href="{% url 'accounts:profile_edit' %}" class="btn-glass btn-glass-primary" style="margin-top:1rem;">
-        ویرایش پروفایل
-      </a>
-    {% endif %}
+    {# Action buttons #}
+    <div style="margin-top:1rem;">
+      {% if is_self %}
+        <a href="{% url 'accounts:profile_edit' %}" class="btn-glass btn-glass-primary">
+          ویرایش پروفایل
+        </a>
+      {% elif user.is_authenticated %}
+        <button type="button"
+                class="follow-btn {% if is_following %}following{% endif %}"
+                data-url="{% url 'interactions:toggle_follow' profile_user.username %}">
+          {% if is_following %}دنبال می‌کنی ✓{% else %}دنبال کردن{% endif %}
+        </button>
+      {% else %}
+        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn-glass">
+          برای دنبال کردن وارد شو
+        </a>
+      {% endif %}
+    </div>
   </div>
 
   <h2 style="margin-bottom:1rem;">پست‌های {{ profile_user.username }}</h2>
@@ -37,22 +62,37 @@
   {% if posts %}
     <div class="post-grid">
       {% for post in posts %}
-        <a href="{{ post.get_absolute_url }}" class="glass-card" style="text-decoration:none; color:inherit;">
-          {% if post.cover_image %}
-            <img src="{{ post.cover_image.image.url }}" alt="{{ post.title }}" class="post-thumb">
-          {% else %}
-            <div class="post-thumb" style="background:rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:center; color:#555;">
-              <span style="background:rgba(255,255,255,0.5); padding:0.5rem 1rem; border-radius:12px;">بدون عکس</span>
-            </div>
-          {% endif %}
+        <div class="glass-card" style="color:inherit; position:relative;">
+          <a href="{{ post.get_absolute_url }}" style="text-decoration:none; color:inherit; display:block;">
+            {% if post.cover_image %}
+              <img src="{{ post.cover_image.image.url }}" alt="{{ post.title }}" class="post-thumb">
+            {% else %}
+              <div class="post-thumb" style="background:rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:center; color:#555; font-size:0.9rem;">
+                <span style="background:rgba(255,255,255,0.5); padding:0.5rem 1rem; border-radius:12px;">بدون عکس</span>
+              </div>
+            {% endif %}
+          </a>
           <div class="post-info">
-            <strong style="display:block; font-size:1.1rem; margin-bottom:0.25rem;">{{ post.title }}</strong>
-            <small style="color:#444;">{{ post.created_at|date:"Y/m/d" }}</small>
+            <a href="{{ post.get_absolute_url }}" style="text-decoration:none; color:inherit;">
+              <strong style="display:block; font-size:1.1rem; margin-bottom:0.25rem;">{{ post.title }}</strong>
+            </a>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-top:0.5rem;">
+              <small style="color:#444;">{{ post.created_at|date:"Y/m/d" }}</small>
+              <div style="display:flex; align-items:center; gap:0.4rem;">
+                {% include "posts/_like_button.html" with post=post %}
+                <a href="{{ post.get_absolute_url }}#comments-list" class="like-btn" style="text-decoration:none;" title="نظرات">
+                  <span>💬</span>
+                  <span class="like-count">{{ post.comments_count|default:post.comments.count }}</span>
+                </a>
+              </div>
+            </div>
           </div>
-        </a>
+        </div>
       {% endfor %}
     </div>
   {% else %}
-    <p>این کاربر هنوز پستی منتشر نکرده است.</p>
+    <div class="glass-card" style="padding:2rem; text-align:center;">
+      <p>این کاربر هنوز پستی منتشر نکرده است.</p>
+    </div>
   {% endif %}
 {% endblock %}

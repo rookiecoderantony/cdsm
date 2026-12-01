@@ -25,3 +25,32 @@ class Comment(models.Model):
 
     class Meta:
         ordering = ["created_at"]
+
+
+
+class Follow(models.Model):
+    follower = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="following",
+    )
+    following = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="followers",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["follower", "following"],
+                name="unique_follow",
+            )
+        ]
+        ordering = ["-created_at"]
+        verbose_name = "Follow"
+        verbose_name_plural = "Follows"
+
+    def __str__(self) -> str:
+        return f"{self.follower.username} → {self.following.username}"

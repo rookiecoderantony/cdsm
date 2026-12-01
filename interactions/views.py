@@ -3,7 +3,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.template.loader import render_to_string
 from django.views.decorators.http import require_POST
-
+from .models import Comment, Follow, Like
 from posts.models import Post
 
 from .forms import CommentForm
@@ -57,4 +57,36 @@ def add_comment(request, post_id):
         "ok": True,
         "html": html,
         "count": post.comments.count(),
+    })
+
+
+
+@login_required
+@require_POST
+def toggle_follow(request, username):
+    """Toggle follow a user. Returns JSON with new state and follower count."""
+    from django.contrib.auth.models import User
+
+    target = get_object_or_404(User, username=username)
+
+    if target == request.user:
+        return JsonResponse(
+            {"ok": False, "error": "نمی‌توانی خودت را فالو کنی."},
+            status=400,
+        )
+
+    follow, created = Follow.objects.get_or_create(
+        follower=request.user,
+        following=target,
+    )
+    if not created:
+        follow.delete()
+        is_following = False
+    else:
+        is_following = True
+
+    return JsonResponse({
+        "ok": True,
+        "is_following": is_following,
+        "followers_count": target.followers.count(),
     })

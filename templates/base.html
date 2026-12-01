@@ -124,6 +124,42 @@
       const parts = value.split('; ' + name + '=');
       if (parts.length === 2) return parts.pop().split(';').shift();
     }
+
+        // Follow button handler
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('.follow-btn');
+      if (!btn) return;
+      e.preventDefault();
+
+      const url = btn.dataset.url;
+      btn.disabled = true;
+
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': getCookie('csrftoken'),
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          if (!data.ok) {
+            console.error(data.error);
+            return;
+          }
+          if (data.is_following) {
+            btn.classList.add('following');
+            btn.textContent = 'دنبال می‌کنی ✓';
+          } else {
+            btn.classList.remove('following');
+            btn.textContent = 'دنبال کردن';
+          }
+          const counter = document.getElementById('followers-count');
+          if (counter) counter.textContent = data.followers_count;
+        })
+        .catch(function (err) { console.error('Follow failed:', err); })
+        .finally(function () { btn.disabled = false; });
+    });
   </script>
 </body>
 </html>
