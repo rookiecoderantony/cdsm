@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from django.conf import settings
 from django.db import models
 from django.urls import reverse
@@ -15,7 +17,13 @@ class Post(models.Model):
         upload_to="posts/files/%Y/%m/",
         blank=True,
         null=True,
-        help_text="Optional — e.g. .blend, .fbx, .obj, .zip",
+        help_text="Optional — e.g. .blend, .fbx, .zip",
+    )
+    model_file = models.FileField(
+        upload_to="posts/models/%Y/%m/",
+        blank=True,
+        null=True,
+        help_text="Optional — .glb or .gltf for in-browser 3D preview",
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -36,8 +44,22 @@ class Post(models.Model):
         return bool(self.file)
 
     @property
+    def has_model(self) -> bool:
+        return bool(self.model_file)
+
+    @property
+    def model_extension(self) -> str:
+        if not self.model_file:
+            return ""
+        return Path(self.model_file.name).suffix.lower()
+
+    @property
+    def is_viewable_model(self) -> bool:
+        """True if model_file is .glb or .gltf (Three.js-compatible)."""
+        return self.model_extension in {".glb", ".gltf"}
+
+    @property
     def cover_image(self):
-        """First image — used as thumbnail in the gallery."""
         return self.images.first()
 
 

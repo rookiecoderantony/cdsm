@@ -635,3 +635,22 @@ footer {
     font-weight: 700;
     color: #111;
 }
+
+/* =========================================
+   3D Model Viewer
+   ========================================= */
+
+#model-viewer canvas {
+    display: block;
+    border-radius: 16px;
+}
+
+.model-loading {
+    font-size: 0.95rem;
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+}

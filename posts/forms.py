@@ -5,10 +5,13 @@ from django.core.exceptions import ValidationError
 
 from .models import Post
 
-ALLOWED_EXTENSIONS = {".blend", ".zip", ".fbx", ".obj"}
+ALLOWED_FILE_EXTENSIONS = {".blend", ".zip", ".fbx", ".obj"}
 ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+ALLOWED_MODEL_EXTENSIONS = {".glb", ".gltf"}
+
 MAX_FILE_SIZE_MB = 50
 MAX_IMAGE_SIZE_MB = 10
+MAX_MODEL_SIZE_MB = 30
 
 
 class MultipleFileInput(forms.ClearableFileInput):
@@ -18,6 +21,7 @@ class MultipleFileInput(forms.ClearableFileInput):
 
 class MultipleFileField(forms.FileField):
     """A form field that accepts multiple files."""
+
     def __init__(self, *args, **kwargs):
         kwargs.setdefault("widget", MultipleFileInput(attrs={"multiple": True}))
         super().__init__(*args, **kwargs)
@@ -38,20 +42,29 @@ class PostForm(forms.ModelForm):
 
     class Meta:
         model = Post
-        fields = ("title", "description", "file")
+        fields = ("title", "description", "file", "model_file")
         widgets = {
             "title": forms.TextInput(
-                attrs={"class": "form-control", "placeholder": "Post title"}
+                attrs={"class": "form-control-glass", "placeholder": "Post title"}
             ),
             "description": forms.Textarea(
-                attrs={"class": "form-control", "rows": 4, "placeholder": "Short description"}
+                attrs={
+                    "class": "form-control-glass",
+                    "rows": 4,
+                    "placeholder": "Short description",
+                }
             ),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["file"].widget.attrs["class"] = "form-control"
-        self.fields["images"].widget.attrs["class"] = "form-control"
+        self.fields["file"].widget.attrs["class"] = "form-control-glass"
+        self.fields["model_file"].widget.attrs["class"] = "form-control-glass"
+        self.fields["images"].widget.attrs["class"] = "form-control-glass"
+
+    # ------------------------------------------------------------------
+    # Validators
+    # ------------------------------------------------------------------
 
     def clean_file(self):
         file = self.cleaned_data.get("file")
@@ -59,12 +72,28 @@ class PostForm(forms.ModelForm):
             return file
 
         ext = Path(file.name).suffix.lower()
-        if ext not in ALLOWED_EXTENSIONS:
+        if ext not in ALLOWED_FILE_EXTENSIONS:
             raise ValidationError(
-                f"File type not supported. Allowed: {', '.join(sorted(ALLOWED_EXTENSIONS))}"
+                f"File type not supported. Allowed: {', '.join(sorted(ALLOWED_FILE_EXTENSIONS))}"
             )
         if file.size > MAX_FILE_SIZE_MB * 1024 * 1024:
             raise ValidationError(f"File size must not exceed {MAX_FILE_SIZE_MB} MB.")
+        return file
+
+    def clean_model_file(self):
+        file = self.cleaned_data.get("model_file")
+        if not file:
+            return file
+
+        ext = Path(file.name).suffix.lower()
+        if ext not in ALLOWED_MODEL_EXTENSIONS:
+            raise ValidationError(
+                "برای پیش‌نمایش سه‌بعدی فقط فایل .glb یا .gltf مجاز است."
+            )
+        if file.size > MAX_MODEL_SIZE_MB * 1024 * 1024:
+            raise ValidationError(
+                f"حجم مدل سه‌بعدی نباید بیشتر از {MAX_MODEL_SIZE_MB} مگابایت باشد."
+            )
         return file
 
     def clean_images(self):

@@ -2,7 +2,7 @@
 {% block title %}{{ post.title }}{% endblock %}
 
 {% block content %}
-  <!-- Header (Title & Author) -->
+  {# ---------- Header: title + author ---------- #}
   <div class="glass-card" style="padding:1.5rem; margin-bottom:1.5rem; text-align:center;">
     <h1 style="margin:0 0 0.75rem 0;">{{ post.title }}</h1>
     <div style="display:flex; align-items:center; justify-content:center; gap:0.5rem; color:#555; font-size:.9rem;">
@@ -21,8 +21,11 @@
     </div>
   </div>
 
+  {# ---------- 3D Model Preview (if exists) ---------- #}
+  {% include "posts/_model_viewer.html" with post=post %}
+
   {% with images=post.images.all %}
-    <!-- Box 1: The Image(s) -->
+    {# ---------- Box 1: The Image(s) ---------- #}
     <div class="glass-card" style="padding:1rem; margin-bottom:1.5rem;">
       {% if images|length > 1 %}
         <div class="carousel" data-carousel>
@@ -45,10 +48,9 @@
       {% endif %}
     </div>
 
-    <!-- Box 2: Controls (Arrows, Dots, Downloads) -->
+    {# ---------- Box 2: Controls (Arrows, Dots, Downloads) ---------- #}
     {% if images|length > 1 %}
       <div class="glass-card controls-box" style="margin-bottom:1.5rem;">
-        <!-- Navigation Row -->
         <div class="nav-controls">
           <button type="button" class="carousel-btn" data-prev aria-label="Previous image">‹</button>
           <div class="carousel-dots" data-dots>
@@ -59,8 +61,6 @@
           <button type="button" class="carousel-btn" data-next aria-label="Next image">›</button>
           <span class="carousel-counter"><span data-current>1</span> / {{ images|length }}</span>
         </div>
-
-        <!-- Download Row -->
         <div class="download-controls">
           {% for img in images %}
             <a class="btn-glass" href="{{ img.image.url }}" download>
@@ -80,13 +80,13 @@
     {% endif %}
   {% endwith %}
 
-  <!-- Box 3: Description -->
+  {# ---------- Box 3: Description ---------- #}
   <div class="glass-card" style="padding:1.5rem; margin-bottom:1.5rem;">
     <p style="line-height:1.8; margin:0;">{{ post.description|linebreaks }}</p>
   </div>
 
-    <!-- Box 4: Extra Buttons (Like, Project File, Back to Gallery) -->
-  <div class="glass-card" style="padding:1rem; display:flex; justify-content:center; gap:1rem; flex-wrap:wrap; align-items:center;">
+  {# ---------- Box 4: Extra Buttons (Like, Project File, Back to Gallery) ---------- #}
+  <div class="glass-card" style="padding:1rem; display:flex; justify-content:center; gap:1rem; flex-wrap:wrap; align-items:center; margin-bottom:1.5rem;">
     {% include "posts/_like_button.html" with post=post is_liked_only=is_liked %}
     {% if post.has_file %}
       <a class="btn-glass btn-glass-primary" href="{{ post.file.url }}" download>
@@ -98,8 +98,8 @@
     </a>
   </div>
 
-    <!-- Box 5: Comments -->
-  <div class="glass-card" style="padding:1.5rem; margin-top:1.5rem;">
+  {# ---------- Box 5: Comments ---------- #}
+  <div class="glass-card" style="padding:1.5rem;">
     <div class="comments-section">
       <div class="comments-header">
         <h3>نظرات</h3>
@@ -115,8 +115,7 @@
       </div>
 
       {% if user.is_authenticated %}
-        <form class="comment-form" id="comment-form"
-              data-url="{% url 'interactions:add_comment' post.pk %}">
+        <form class="comment-form" id="comment-form" data-url="{% url 'interactions:add_comment' post.pk %}">
           {% csrf_token %}
           {{ comment_form.as_p }}
           <button type="submit" class="btn-glass btn-glass-primary">ارسال نظر</button>
@@ -130,11 +129,9 @@
     </div>
   </div>
 
-
+  {# ---------- JavaScript: Carousel ---------- #}
   <script>
     document.querySelectorAll('[data-carousel]').forEach(function (carouselContainer) {
-      // Note: we query the buttons from the document, not the carousel itself, because they are in a different box now.
-      // Since there's only one carousel per page, this is safe.
       const track = document.querySelector('[data-track]');
       const slides = track.querySelectorAll('.carousel-slide');
       const prevBtn = document.querySelector('[data-prev]');
@@ -147,12 +144,10 @@
       function update() {
         const isRtl = document.documentElement.dir === 'rtl';
         track.style.transform = 'translateX(' + (isRtl ? (index * 100) : -index * 100) + '%)';
-        
         dots.forEach(function (d, i) {
           d.classList.toggle('active', i === index);
         });
         if (currentLabel) currentLabel.textContent = index + 1;
-
         prevBtn.disabled = index === 0;
         nextBtn.disabled = index === total - 1;
       }
@@ -166,4 +161,109 @@
       update();
     });
   </script>
+
+  {# ---------- JavaScript: Three.js 3D Viewer ---------- #}
+  {% if post.has_model and post.is_viewable_model %}
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const container = document.getElementById('model-viewer');
+    if (container) {
+      const modelUrl = container.dataset.modelUrl;
+      const scene = new THREE.Scene();
+
+      const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+      camera.position.set(3, 3, 5);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.0;
+      container.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+      const key = new THREE.DirectionalLight(0xffffff, 2.5);
+      key.position.set(5, 10, 7);
+      scene.add(key);
+      const fill = new THREE.DirectionalLight(0xffffff, 0.8);
+      fill.position.set(-5, 3, -5);
+      scene.add(fill);
+      const rim = new THREE.DirectionalLight(0xffe0f0, 1.0);
+      rim.position.set(0, -5, -5);
+      scene.add(rim);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 0.8;
+
+      const loader = new GLTFLoader();
+      loader.load(
+        modelUrl,
+        function (gltf) {
+          const model = gltf.scene;
+          const box = new THREE.Box3().setFromObject(model);
+          const size = box.getSize(new THREE.Vector3());
+          const center = box.getCenter(new THREE.Vector3());
+          model.position.sub(center);
+
+          const maxDim = Math.max(size.x, size.y, size.z);
+          const fov = camera.fov * (Math.PI / 180);
+          let camDist = Math.abs(maxDim / 2 / Math.tan(fov / 2));
+          camDist *= 1.8;
+
+          camera.position.set(camDist * 0.7, camDist * 0.6, camDist);
+          camera.near = camDist / 100;
+          camera.far = camDist * 100;
+          camera.updateProjectionMatrix();
+          controls.target.set(0, 0, 0);
+          controls.update();
+
+          scene.add(model);
+          const loadingEl = container.querySelector('.model-loading');
+          if (loadingEl) loadingEl.remove();
+        },
+        undefined,
+        function (error) {
+          console.error('Model load failed:', error);
+          const loadingEl = container.querySelector('.model-loading');
+          if (loadingEl) {
+            loadingEl.textContent = 'خطا در بارگذاری مدل.';
+            loadingEl.style.color = '#b00020';
+          }
+        }
+      );
+
+      function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      window.addEventListener('resize', function () {
+        if (!container) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      renderer.domElement.addEventListener('pointerdown', function () {
+        controls.autoRotate = false;
+      });
+    }
+  </script>
+  {% endif %}
 {% endblock %}
