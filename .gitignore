@@ -18,4 +18,9 @@ db.sqlite3-journal
 .DS_Store
 *.log
 
+# Env
 .env
+.env.local
+
+# Media (local)
+media/
