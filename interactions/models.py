@@ -131,3 +131,78 @@ class Message(models.Model):
 
     def __str__(self) -> str:
         return f"From {self.sender.username}: {self.body[:30]}"
+
+
+class Group(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    description = models.TextField(max_length=500, blank=True)
+    is_public = models.BooleanField(default=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="created_groups",
+    )
+    members = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        through="GroupMember",
+        related_name="groups",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]
+        verbose_name = "Group"
+        verbose_name_plural = "Groups"
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class GroupMember(models.Model):
+    group = models.ForeignKey(
+        Group,
+        on_delete=models.CASCADE,
+        related_name="memberships",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="group_memberships",
+    )
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["group", "user"], name="unique_group_member")
+        ]
+        ordering = ["-joined_at"]
+        verbose_name = "Group member"
+        verbose_name_plural = "Group members"
+
+    def __str__(self) -> str:
+        return f"{self.user.username} in {self.group.name}"
+
+
+class GroupMessage(models.Model):
+    group = models.ForeignKey(
+        Group,
+        on_delete=models.CASCADE,
+        related_name="messages",
+    )
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="group_messages",
+    )
+    body = models.TextField(max_length=2000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        verbose_name = "Group message"
+        verbose_name_plural = "Group messages"
+
+    def __str__(self) -> str:
+        return f"{self.sender.username} in {self.group.name}: {self.body[:30]}"        

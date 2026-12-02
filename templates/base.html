@@ -18,6 +18,9 @@
         {# Messages icon with unread badge #}
         <a href="{% url 'interactions:conversation_list' %}" class="btn-glass" style="padding:.4rem 0.8rem; position:relative;">
           💬
+                  <a href="{% url 'interactions:group_list' %}" class="btn-glass" style="padding:.4rem 0.8rem;" title="گروه‌ها">
+          🗨
+        </a>
           <span id="unread-badge" style="display:none; position:absolute; top:-6px; right:-6px;
                 background:#e53935; color:#fff; border-radius:10px; font-size:0.7rem;
                 padding:0.1rem 0.4rem; font-weight:700;">0</span>

@@ -42,3 +42,31 @@ class MessageAdmin(admin.ModelAdmin):
     def body_preview(self, obj):
         return obj.body[:60] + ("..." if len(obj.body) > 60 else "")
     body_preview.short_description = "Body"
+
+
+
+from .models import Comment, Conversation, Follow, Group, GroupMember, GroupMessage, Like, Message
+
+
+@admin.register(Group)
+class GroupAdmin(admin.ModelAdmin):
+    list_display = ("name", "is_public", "created_by", "created_at")
+    search_fields = ("name", "description")
+
+
+@admin.register(GroupMember)
+class GroupMemberAdmin(admin.ModelAdmin):
+    list_display = ("group", "user", "joined_at")
+    list_filter = ("group",)
+    search_fields = ("user__username", "group__name")
+
+
+@admin.register(GroupMessage)
+class GroupMessageAdmin(admin.ModelAdmin):
+    list_display = ("group", "sender", "body_preview", "created_at")
+    list_filter = ("group", "created_at")
+    search_fields = ("sender__username", "body")
+
+    def body_preview(self, obj):
+        return obj.body[:60] + ("..." if len(obj.body) > 60 else "")
+    body_preview.short_description = "Body"

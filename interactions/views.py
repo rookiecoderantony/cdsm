@@ -3,9 +3,8 @@ from django.contrib.auth.models import User
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
-from django.db.models import Q
 from django.views.decorators.http import require_POST
-
+from django.db.models import Count, Q
 from posts.models import Post
 
 from .forms import CommentForm
@@ -232,6 +231,112 @@ def poll_messages(request, conv_id):
     for msg in new_msgs:
         html = render_to_string(
             "interactions/_message_bubble.html",
+            {"msg": msg, "user": request.user},
+            request=request,
+        )
+        rendered.append({"id": msg.pk, "html": html})
+
+    return JsonResponse({"ok": True, "new": rendered})
+
+
+
+@login_required
+def group_list(request):
+    """List all public groups (plus groups the user is a member of)."""
+    # For MVP: only public groups
+    groups = Group.objects.filter(is_public=True).annotate(
+        member_count=Count("memberships", distinct=True),
+        message_count=Count("messages", distinct=True),
+    ).order_by("name")
+
+    # The default public group (name="عمومی") is created on demand
+    default_group, _ = Group.objects.get_or_create(
+        name="عمومی",
+        defaults={"description": "اتاق چت عمومی برای همه‌ی کاربران", "is_public": True},
+    )
+    # Auto-join current user if not already a member
+    GroupMember.objects.get_or_create(group=default_group, user=request.user)
+
+    # Refresh groups after possibly creating default
+    groups = Group.objects.filter(is_public=True).annotate(
+        member_count=Count("memberships", distinct=True),
+        message_count=Count("messages", distinct=True),
+    ).order_by("name")
+
+    return render(request, "interactions/group_list.html", {
+        "groups": groups,
+        "default_group": default_group,
+    })
+
+
+@login_required
+def group_detail(request, group_id):
+    """Show a single group and its messages. Auto-joins public groups."""
+    group = get_object_or_404(Group, pk=group_id)
+
+    if not group.is_public:
+        if not GroupMember.objects.filter(group=group, user=request.user).exists():
+            return JsonResponse({"ok": False, "error": "Forbidden"}, status=403)
+
+    # Auto-join public groups
+    if group.is_public:
+        GroupMember.objects.get_or_create(group=group, user=request.user)
+
+    messages_qs = group.messages.select_related("sender", "sender__profile").order_by("created_at")
+
+    return render(request, "interactions/group_detail.html", {
+        "group": group,
+        "messages": messages_qs,
+    })
+
+
+@login_required
+@require_POST
+def send_group_message(request, group_id):
+    """Send a message in a group. Returns JSON."""
+    group = get_object_or_404(Group, pk=group_id)
+
+    if not group.is_public:
+        if not GroupMember.objects.filter(group=group, user=request.user).exists():
+            return JsonResponse({"ok": False, "error": "Forbidden"}, status=403)
+
+    body = request.POST.get("body", "").strip()
+    if not body:
+        return JsonResponse({"ok": False, "error": "پیام خالی است."}, status=400)
+    if len(body) > 2000:
+        return JsonResponse({"ok": False, "error": "پیام بیش از حد طولانی است."}, status=400)
+
+    msg = GroupMessage.objects.create(
+        group=group,
+        sender=request.user,
+        body=body,
+    )
+
+    html = render_to_string(
+        "interactions/_group_message_bubble.html",
+        {"msg": msg, "user": request.user},
+        request=request,
+    )
+    return JsonResponse({"ok": True, "html": html, "count": group.messages.count()})
+
+
+@login_required
+def poll_group_messages(request, group_id):
+    """Return new group messages after a given count (for polling)."""
+    group = get_object_or_404(Group, pk=group_id)
+
+    try:
+        after = int(request.GET.get("after", "0"))
+    except ValueError:
+        after = 0
+
+    all_msgs = list(group.messages.select_related("sender", "sender__profile").order_by("created_at"))
+    new_msgs = all_msgs[after:]
+
+    rendered = []
+    for msg in new_msgs:
+        html = render_to_string(
+            "interactions/_group_message_bubble.html",
             {"msg": msg, "user": request.user},
             request=request,
         )

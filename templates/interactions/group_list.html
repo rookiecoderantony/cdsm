@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}گروه‌ها{% endblock %}
+
+{% block content %}
+  <div class="glass-card" style="padding:1.5rem; margin-bottom:1.5rem;">
+    <h1 style="margin:0;">گروه‌ها و اتاق‌های گفتگو</h1>
+    <p style="margin:0.5rem 0 0; color:#555; font-size:0.9rem;">اتاق چت عمومی برای همه‌ی کاربران</p>
+  </div>
+
+  {% if groups %}
+    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:1rem;">
+      {% for group in groups %}
+        <a href="{% url 'interactions:group_detail' group.pk %}" class="glass-card"
+           style="padding:1.5rem; text-decoration:none; color:inherit; display:block;">
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <div style="width:56px; height:56px; border-radius:50%; background:rgba(100,130,255,0.4);
+                        display:flex; align-items:center; justify-content:center; font-size:1.5rem; flex-shrink:0;">
+              🗨
+            </div>
+            <div style="flex:1; min-width:0;">
+              <strong style="font-size:1.1rem; display:block;">{{ group.name }}</strong>
+              {% if group.description %}
+                <small style="color:#666; display:block; margin-top:0.25rem;">{{ group.description|truncatechars:60 }}</small>
+              {% endif %}
+              <small style="color:#555; display:block; margin-top:0.4rem;">
+                {{ group.member_count }} عضو • {{ group.message_count }} پیام
+              </small>
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="glass-card" style="padding:2rem; text-align:center;">
+      <p>هنوز گروهی وجود ندارد.</p>
+    </div>
+  {% endif %}
+{% endblock %}
