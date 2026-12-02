@@ -52,9 +52,10 @@
                 data-url="{% url 'interactions:toggle_follow' profile_user.username %}">
           {% if is_following %}دنبال می‌کنی ✓{% else %}دنبال کردن{% endif %}
         </button>
-        <a href="{% url 'interactions:start_conversation' profile_user.username %}" class="btn-glass">
-          ارسال پیام
-        </a>
+        <form method="post" action="{% url 'interactions:start_conversation' profile_user.username %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn-glass">ارسال پیام</button>
+        </form>
       {% else %}
         <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn-glass">
           برای دنبال کردن وارد شو
@@ -69,13 +70,20 @@
     <div class="post-grid">
       {% for post in posts %}
         <div class="glass-card" style="color:inherit; position:relative;">
-          <a href="{{ post.get_absolute_url }}" style="text-decoration:none; color:inherit; display:block;">
+          <a href="{{ post.get_absolute_url }}" style="text-decoration:none; color:inherit; display:block; position:relative;">
             {% if post.cover_image %}
               <img src="{{ post.cover_image.image.url }}" alt="{{ post.title }}" class="post-thumb">
             {% else %}
               <div class="post-thumb" style="background:rgba(255,255,255,0.1); display:flex; align-items:center; justify-content:center; color:#555; font-size:0.9rem;">
                 <span style="background:rgba(255,255,255,0.5); padding:0.5rem 1rem; border-radius:12px;">بدون عکس</span>
               </div>
+            {% endif %}
+            {% if post.has_model %}
+              <span title="دارای مدل سه‌بعدی"
+                    style="position:absolute; top:0.5rem; right:0.5rem; background:rgba(100,130,255,0.85); color:#fff;
+                           padding:0.25rem 0.6rem; border-radius:10px; font-size:0.75rem; font-weight:600;">
+                3D
+              </span>
             {% endif %}
           </a>
           <div class="post-info">
