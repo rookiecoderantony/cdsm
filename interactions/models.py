@@ -147,7 +147,7 @@ class Group(models.Model):
     members = models.ManyToManyField(
         settings.AUTH_USER_MODEL,
         through="GroupMember",
-        related_name="groups",
+        related_name="chat_groups",
     )
     created_at = models.DateTimeField(auto_now_add=True)
 
