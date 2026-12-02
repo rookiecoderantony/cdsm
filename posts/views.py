@@ -2,9 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Count, Q
 from django.views.generic import CreateView, DetailView, ListView
-
 from interactions.forms import CommentForm
-
 from .forms import PostForm
 from .models import Post, PostImage
 
