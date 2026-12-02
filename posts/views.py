@@ -1,9 +1,10 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import redirect  # noqa: F401 (used in some setups)
-from django.views.generic import CreateView, DetailView, ListView
 from django.db.models import Count, Q
+from django.views.generic import CreateView, DetailView, ListView
+
 from interactions.forms import CommentForm
+
 from .forms import PostForm
 from .models import Post, PostImage
 
@@ -18,13 +19,12 @@ class PostListView(ListView):
         qs = Post.objects.prefetch_related("images").annotate(
             likes_count=Count("likes", distinct=True),
             comments_count=Count("comments", distinct=True),
-        )
+        ).order_by("-created_at")
 
         # Feed mode: "all" (default) or "following"
         feed = self.request.GET.get("feed", "all")
         if feed == "following" and self.request.user.is_authenticated:
             user = self.request.user
-            # Posts by users the current user follows + own posts
             following_ids = user.following.values_list("following_id", flat=True)
             qs = qs.filter(
                 Q(author__in=following_ids) | Q(author=user)
@@ -53,6 +53,7 @@ class PostListView(ListView):
         ctx["current_feed"] = self.request.GET.get("feed", "all")
         return ctx
 
+
 class PostDetailView(DetailView):
     model = Post
     template_name = "posts/post_detail.html"
@@ -64,7 +65,7 @@ class PostDetailView(DetailView):
         ).annotate(
             likes_count=Count("likes", distinct=True),
             comments_count=Count("comments", distinct=True),
-        )
+        ).order_by("-created_at")
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
