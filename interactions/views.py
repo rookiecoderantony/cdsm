@@ -1,14 +1,24 @@
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.views.decorators.http import require_POST
-from django.db.models import Count, Q
+
 from posts.models import Post
 
 from .forms import CommentForm
-from .models import Comment, Conversation, Follow, Like, Message
+from .models import (
+    Comment,
+    Conversation,
+    Follow,
+    Group,
+    GroupMember,
+    GroupMessage,
+    Like,
+    Message,
+)
 
 
 # ============================================================
@@ -239,17 +249,14 @@ def poll_messages(request, conv_id):
     return JsonResponse({"ok": True, "new": rendered})
 
 
+# ============================================================
+# GROUPS
+# ============================================================
 
 @login_required
 def group_list(request):
     """List all public groups (plus groups the user is a member of)."""
-    # For MVP: only public groups
-    groups = Group.objects.filter(is_public=True).annotate(
-        member_count=Count("memberships", distinct=True),
-        message_count=Count("messages", distinct=True),
-    ).order_by("name")
-
-    # The default public group (name="عمومی") is created on demand
+    # Ensure the default public group exists
     default_group, _ = Group.objects.get_or_create(
         name="عمومی",
         defaults={"description": "اتاق چت عمومی برای همه‌ی کاربران", "is_public": True},
@@ -257,7 +264,6 @@ def group_list(request):
     # Auto-join current user if not already a member
     GroupMember.objects.get_or_create(group=default_group, user=request.user)
 
-    # Refresh groups after possibly creating default
     groups = Group.objects.filter(is_public=True).annotate(
         member_count=Count("memberships", distinct=True),
         message_count=Count("messages", distinct=True),
